@@ -224,6 +224,9 @@ def sample_gazemulti(sc, rng):
     for o in ("obj_L", "obj_U"):                                         # Formen: nur mitgefuehrt, -128 = nicht im Bild
         ro, co, dist = nearest_cell(gaze, sc.project(sc.sim.obj_pos(o)))
         cells += [co - F // 2, ro - F // 2] if dist <= 2 * K else [-128, -128]
+    if KEEP_IMAGES:                                                      # Kamerabild und Pixelorte der Wuerfel (ohne rng)
+        pos = np.array([sc.project(sc.sim.obj_pos(o)) for o in ("obj_red", "obj_green", "obj_blue")], np.float32)
+        return img, tgt, gaze, tuple(cells), {"img": sc.sim.render(CAM).copy(), "pos": pos}
     return img, tgt, gaze, tuple(cells)
 
 
@@ -531,7 +534,7 @@ def main():
     ap.add_argument("--tasks", nargs="+", default=["gaze", "reach"])
     ap.add_argument("--part", type=int, default=0, help="Teil k eines in mehreren Prozessen erzeugten Satzes: "
                     "Seed + 100 * k, Dateiname <task>_<split>_p<k>.npz (k = 0: wie bisher)")
-    ap.add_argument("--images", action="store_true", help="gazeshape*: Kamerabilder mitspeichern (img, big); "
+    ap.add_argument("--images", action="store_true", help="gazeshape*, gazemulti: Kamerabilder mitspeichern (img, big; gazemulti: img und pos der Wuerfel); "
                     "Dateiname <task>_<split>_img.npz, dieselben Szenen wie ohne den Schalter")
     a = ap.parse_args()
     global KEEP_IMAGES
