@@ -509,6 +509,54 @@ def sample_reach(sc, rng):
     return sc.fovea(gaze), (dx, dy), gaze, (ch, rh, co, ro)
 
 
+REACH_T, REACH_STEP, REACH_EPS = 8, 0.015, 0.5
+REACH_DIRS = np.array([[0, 0]] + [[np.cos(a), np.sin(a)] for a in np.arange(8) * np.pi / 4])   # 0 = bleiben
+
+
+def sample_reachseq(sc, rng):
+    """Arm-Folgen fuer ein Weltmodell (NetResearch Phase F am Arm): der Blick ruht auf dem roten Wuerfel (gaze =
+    sein Pixelort, wie nach dem Zentrieren), der Greifpunkt startet 4-10 cm daneben in 5 cm Hoehe und macht REACH_T
+    Schritte in der Tischebene: Aktion 0 = bleiben, 1..8 = 1,5 cm in Richtung k * 45 Grad (Welt-x, -y),
+    kinematisch (ohne Physik). Politik: mit Wahrscheinlichkeit REACH_EPS eine zufaellige Aktion, sonst die
+    Richtung zum Wuerfel (bleiben unter 1 cm). obs [REACH_T + 1, 3, 16, 16] (Bild vor jedem Schritt und nach dem
+    letzten), target [REACH_T] = Aktionen, cells [REACH_T + 1, 4] = Zelle der Hand (Spalte, Zeile; -128 =
+    ausserhalb des Blickfelds), dann des Wuerfels; dist [REACH_T + 1] = Abstand Greifpunkt-Wuerfel in der
+    Tischebene (m); dxy [REACH_T + 1, 2] = Wuerfel - Greifpunkt in der Tischebene (m, Welt-x, -y), daraus die
+    Experten-Richtung fuer jedes Bild. Die Etiketten gehen nur in die Etiketten, nie ins Bild."""
+    sc.layout(rng)
+    obj = sc.sim.obj_pos(TARGET)
+    gaze = sc.project(obj)
+    if not (0 <= gaze[0] < RES and 0 <= gaze[1] < RES):
+        return None
+    ro, co, _ = nearest_cell(gaze, gaze)
+    ang, rad = rng.uniform(0, 2 * np.pi), rng.uniform(0.04, 0.10)
+    start = np.array([obj[0] + rad * np.cos(ang), obj[1] + rad * np.sin(ang), 0.05])
+    if sc.reach_kinematic(start) > 0.01:
+        return None
+    obs, acts, cells, dist, dxy = [], [], [], [], []
+    for t in range(REACH_T + 1):
+        g = sc.sim.grasp_pos()
+        rh, ch, dh = nearest_cell(gaze, sc.project(g))
+        obs.append(sc.fovea(gaze))
+        cells.append((ch, rh, co, ro) if dh <= 2 * K else (-128, -128, co, ro))
+        d = obj[:2] - g[:2]
+        dist.append(float(np.linalg.norm(d)))
+        dxy.append(d.copy())
+        if t == REACH_T:
+            break
+        if rng.random() < REACH_EPS:
+            a = int(rng.integers(0, len(REACH_DIRS)))
+        elif np.linalg.norm(d) < 0.01:
+            a = 0
+        else:
+            a = 1 + int(np.round(np.arctan2(d[1], d[0]) / (np.pi / 4))) % 8
+        acts.append(a)
+        if a:
+            sc.reach_kinematic(np.array([*(g[:2] + REACH_STEP * REACH_DIRS[a]), 0.05]))
+    return (np.stack(obs), tuple(acts), gaze, np.array(cells, np.int8),
+            {"dist": np.array(dist, np.float32), "dxy": np.array(dxy, np.float32)})
+
+
 def collect(fn, n, seed):
     sc, rng = Scene(), np.random.default_rng(seed)
     obs, tgt, gz, cl, ex, tried, t0 = [], [], [], [], [], 0, time.time()
@@ -547,7 +595,7 @@ def main():
            "shapeedge": sample_shapeedge,
            "gazeshapein": sample_gazeshapein, "gazeshapeinheld": sample_gazeshapeinheld,
            "gazeshapec": sample_gazeshapec, "gazeshapecheld": sample_gazeshapecheld,
-           "gazeshapeu": sample_gazeshapeu}    # neue nur ANHAENGEN (Seed)
+           "gazeshapeu": sample_gazeshapeu, "reachseq": sample_reachseq}    # neue nur ANHAENGEN (Seed)
     for task in a.tasks:
         ti = list(fns).index(task)                               # Seed haengt an der Aufgabe, nicht an der Reihenfolge
         for split, n, seed in (("train", a.n_train, 1000 + ti + 100 * a.part),

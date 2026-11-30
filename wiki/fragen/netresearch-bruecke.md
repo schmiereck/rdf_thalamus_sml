@@ -131,6 +131,13 @@ Nachtrag 2026-11-19: Erster Test von Stufe b, siehe [NetResearch-Netze live im S
 Die Netze steuern den Blick live in MuJoCo; mit ruhendem Arm wie im Pruefstand, die Rangfolge haelt auch mit
 bewegtem Arm, der Arm im Bild kostet aber 13-28 %. Kinematischer Arm, keine act23-Aussage.
 
+Nachtrag 2026-11-30: Neue Export-Aufgabe `reachseq` fuer NetResearch Phase F am Arm (Weltmodell und Bewertung im
+Latent fuer "Hand zum Wuerfel"). Der Blick ruht auf dem roten Wuerfel, der Greifpunkt startet 4-10 cm daneben in 5 cm
+Hoehe und macht 8 kinematische Schritte in der Tischebene (bleiben oder 1,5 cm in eine von 8 Richtungen, ueber
+`reach_kinematic`, ohne Physik); halb zufaellig, halb Richtung Wuerfel. Je Bild die Zelle der Hand und der Versatz zum
+Wuerfel, nur als Etikett. Die Aktionen sind so gewaehlt, dass dieser Arm sie spaeter live ausfuehren kann. Kein
+act23-Lauf, kein Lernzustand beruehrt; nichts gemessen.
+
 # Reduzieren: Vorschlaege, ungeprueft
 
 Kernpfad: Fovea(s) -> Objekt-Vektor -> Ziel-Latent mit Relation als Phasendrehung -> Policy ->

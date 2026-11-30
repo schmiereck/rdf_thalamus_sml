@@ -1,5 +1,9 @@
 # Chronik
 
+## 2026-11-30
+
+* **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - neue Export-Aufgabe `reachseq` (Arm-Folgen mit Blick auf dem Wuerfel, 8 kinematische Schritte in der Tischebene) fuer NetResearch Phase F am Arm; kein act23 beruehrt.
+
 ## 2026-11-21
 
 * **Nachtrag**: [NetResearch-Netze live im Simulator](/befunde/netresearch-live-blickschleife.md) - neu gemessen mit eigener Szenenfarbe: Befunde halten (Rangfolge Spearman 0,95, Arm kostet 23-30 %, Ablenkung statt Verdecken); die falsche Farbe kostete nur layer_s_sp4 etwas.
