@@ -1,0 +1,131 @@
+"""Bruecke Phase F am Arm (NetResearch PLAN_TRAINER R2): "Hand zum Wuerfel" live im MuJoCo-Simulator, gesteuert von
+NetResearch-Spielern, die im Latent-Space eines eingefrorenen Netzes vorausschauen (Weltmodell P, Erfolgs- und
+Wert-Kopf aus eigener Erfahrung, netresearch/arm_plan.py), gegen das wache Netz allein.
+
+    # Netz-Seite (NetResearch-Umgebung mit torch):
+    ..\\NetResearch\\.venv\\Scripts\\python.exe ..\\NetResearch\\scripts\\policy_server.py --port 6073
+    # Simulator-Seite (diese Umgebung mit mujoco):
+    .venv\\Scripts\\python.exe src\\pc_cvnn\\netresearch_live_arm.py --port 6073 --plan <arm_plan_s0.pt>
+
+Szenen wie die Export-Aufgabe reachseq (export_netresearch.sample_reachseq), aber mit eigener Saat: der Blick ruht
+auf dem roten Wuerfel, der Greifpunkt startet 4-10 cm daneben in 5 cm Hoehe. Jeder Spieler bekommt dieselben
+Startlagen und macht T Schritte (0 = bleiben, 1..8 = 1,5 cm in Richtung k * 45 Grad in der Tischebene, kinematisch
+ueber reach_kinematic wie im Export); die Fovea wird bei jedem Schritt aus dem aktuellen Kamerabild neu abgetastet.
+Spieler: random und expert (Richtung aus dem wahren Versatz) hier, wake / look<d> auf der Netz-Seite.
+Gemessen: Hand ueber dem Wuerfel (Abstand in der Tischebene < 1,5 cm) am Ende, irgendwann erreicht, Abstand am Ende.
+Kein Lernzustand wird gelesen oder geschrieben; act23 wird nicht beruehrt.
+-> ../NetResearch/results/robot_live_arm.jsonl (eine Zeile je Spieler)
+"""
+import argparse
+import json
+import os
+import sys
+import time
+from multiprocessing.connection import Client
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+import pc_cvnn.export_netresearch as ex  # noqa: E402
+
+NEAR = 0.015
+
+
+def send(conn, head, arrays=None):
+    arrays = arrays or {}
+    head = dict(head, arrays=[[k, str(v.dtype), list(v.shape)] for k, v in arrays.items()])
+    conn.send_bytes(json.dumps(head).encode())
+    for v in arrays.values():
+        conn.send_bytes(np.ascontiguousarray(v).tobytes())
+
+
+def recv(conn):
+    head = json.loads(conn.recv_bytes().decode())
+    arrays = {}
+    for name, dtype, shape in head.get("arrays", []):
+        arrays[name] = np.frombuffer(conn.recv_bytes(), dtype=dtype).reshape(shape)
+    return head, arrays
+
+
+def start(sc, seed):
+    """Dieselbe Startlage fuer jeden Spieler: Szene, Blick, Greifpunkt (wie sample_reachseq), oder None."""
+    rng = np.random.default_rng(seed)
+    sc.layout(rng)
+    obj = sc.sim.obj_pos(ex.TARGET)
+    gaze = sc.project(obj)
+    if not (0 <= gaze[0] < ex.RES and 0 <= gaze[1] < ex.RES):
+        return None
+    ang, rad = rng.uniform(0, 2 * np.pi), rng.uniform(0.04, 0.10)
+    p0 = np.array([obj[0] + rad * np.cos(ang), obj[1] + rad * np.sin(ang), 0.05])
+    if sc.reach_kinematic(p0) > 0.01:
+        return None
+    return obj, gaze
+
+
+def run(sc, conn, kind, seeds, T, rng):
+    fin, reached, steps_to = [], [], []
+    for sd in seeds:
+        obj, gaze = start(sc, sd)
+        dist = []
+        for t in range(T + 1):
+            g = sc.sim.grasp_pos()
+            d = obj[:2] - g[:2]
+            dist.append(float(np.linalg.norm(d)))
+            if t == T:
+                break
+            if kind == "random":
+                a = int(rng.integers(0, len(ex.REACH_DIRS)))
+            elif kind == "expert":
+                a = 0 if np.linalg.norm(d) < 0.01 else 1 + int(np.round(np.arctan2(d[1], d[0]) / (np.pi / 4))) % 8
+            else:
+                send(conn, {"op": "arm_act", "kind": kind}, {"views": sc.fovea(gaze)[None]})
+                _, arr = recv(conn)
+                a = int(arr["act"][0])
+            if a:
+                sc.reach_kinematic(np.array([*(g[:2] + ex.REACH_STEP * ex.REACH_DIRS[a]), 0.05]))
+        dist = np.array(dist)
+        fin.append(dist[-1])
+        hit = np.flatnonzero(dist < NEAR)
+        reached.append(len(hit) > 0)
+        steps_to.append(int(hit[0]) if len(hit) else T + 1)
+    fin = np.array(fin)
+    return {"success_end": round(float((fin < NEAR).mean()), 4), "reached": round(float(np.mean(reached)), 4),
+            "final_cm": round(float(fin.mean() * 100), 2), "steps_to": round(float(np.mean(steps_to)), 2)}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--port", type=int, default=6073)
+    ap.add_argument("--plan", required=True)
+    ap.add_argument("--scenes", type=int, default=200)
+    ap.add_argument("--steps", type=int, default=10)
+    ap.add_argument("--seed", type=int, default=77000)
+    ap.add_argument("--kinds", nargs="+", default=["random", "expert", "wake", "look1", "look2", "look3"])
+    ap.add_argument("--tag", default="")
+    ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "..", "..", "NetResearch",
+                                                   "results", "robot_live_arm.jsonl"))
+    a = ap.parse_args()
+    sc = ex.Scene()
+    seeds, s = [], a.seed
+    while len(seeds) < a.scenes:                                   # Startlagen, die sich herstellen lassen
+        if start(sc, s) is not None:
+            seeds.append(s)
+        s += 1
+    conn = Client(("127.0.0.1", a.port), authkey=b"netresearch-live")
+    send(conn, {"op": "load_arm", "plan": a.plan, "seed": 0})
+    assert recv(conn)[0]["ok"]
+    for kind in a.kinds:
+        t0 = time.time()
+        r = run(sc, conn, kind, seeds, a.steps, np.random.default_rng(1))
+        row = {"kind": kind, "plan": a.plan, "tag": a.tag, "scenes": a.scenes, "steps": a.steps,
+               "scene_seed": a.seed, **r}
+        print(json.dumps(row), f"({time.time() - t0:.0f} s)", flush=True)
+        with open(a.out, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row) + "\n")
+    send(conn, {"op": "quit"})
+    conn.close()
+
+
+if __name__ == "__main__":
+    main()

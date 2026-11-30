@@ -137,6 +137,11 @@ Hoehe und macht 8 kinematische Schritte in der Tischebene (bleiben oder 1,5 cm i
 `reach_kinematic`, ohne Physik); halb zufaellig, halb Richtung Wuerfel. Je Bild die Zelle der Hand und der Versatz zum
 Wuerfel, nur als Etikett. Die Aktionen sind so gewaehlt, dass dieser Arm sie spaeter live ausfuehren kann. Kein
 act23-Lauf, kein Lernzustand beruehrt; nichts gemessen.
+Nachtrag 2026-11-30 (2): Live-Test (`src/pc_cvnn/netresearch_live_arm.py` gegen NetResearch
+`scripts/policy_server.py`, 200 frische Szenen wie `reachseq`, 10 Schritte): Ein Spieler, der im Latent eines
+eingefrorenen NetResearch-Netzes mit einem gelernten Weltmodell drei Schritte vorausschaut, bringt die Hand in 97,5 %
+der Szenen ueber den Wuerfel (ein Schritt Vorausschau 90 %); das wache Netz allein 99,5 %, die Richtung aus dem
+wahren Versatz 99,5 %, zufaellig 1,5 %. Pruefstand-Messung (kinematisch), sagt keinen act23-Lauf vorher.
 
 # Reduzieren: Vorschlaege, ungeprueft
 

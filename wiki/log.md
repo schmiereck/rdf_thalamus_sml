@@ -2,6 +2,7 @@
 
 ## 2026-11-30
 
+* **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - Live-Test Phase F am Arm (`src/pc_cvnn/netresearch_live_arm.py`): Vorausschau im Latent eines NetResearch-Netzes fuehrt die Hand in 97,5 % von 200 frischen Szenen zum Wuerfel (waches Netz 99,5 %); kinematischer Arm, kein act23.
 * **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - neue Export-Aufgabe `reachseq` (Arm-Folgen mit Blick auf dem Wuerfel, 8 kinematische Schritte in der Tischebene) fuer NetResearch Phase F am Arm; kein act23 beruehrt.
 
 ## 2026-11-21
