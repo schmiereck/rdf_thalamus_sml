@@ -12,6 +12,8 @@ auf dem roten Wuerfel, der Greifpunkt startet 4-10 cm daneben in 5 cm Hoehe. Jed
 Startlagen und macht T Schritte (0 = bleiben, 1..8 = 1,5 cm in Richtung k * 45 Grad in der Tischebene, kinematisch
 ueber reach_kinematic wie im Export); die Fovea wird bei jedem Schritt aus dem aktuellen Kamerabild neu abgetastet.
 Spieler: random und expert (Richtung aus dem wahren Versatz) hier, wake / look<d> auf der Netz-Seite.
+Getrennt nach Startseite (NetResearch R3): seen = Hand startet rechts vom Wuerfel (Welt-x), held = links; die
+R3-Spieler haben nur Erfahrung mit der Hand rechts vom Wuerfel. --side-balance waehlt gleich viele Szenen je Seite.
 Gemessen: Hand ueber dem Wuerfel (Abstand in der Tischebene < 1,5 cm) am Ende, irgendwann erreicht, Abstand am Ende.
 Kein Lernzustand wird gelesen oder geschrieben; act23 wird nicht beruehrt.
 -> ../NetResearch/results/robot_live_arm.jsonl (eine Zeile je Spieler)
@@ -60,13 +62,21 @@ def start(sc, seed):
     p0 = np.array([obj[0] + rad * np.cos(ang), obj[1] + rad * np.sin(ang), 0.05])
     if sc.reach_kinematic(p0) > 0.01:
         return None
-    return obj, gaze
+    return obj, gaze, ("seen" if np.cos(ang) > 0 else "held")
+
+
+def summary(fin, reached, steps_to):
+    fin = np.array(fin)
+    return {"success_end": round(float((fin < NEAR).mean()), 4), "reached": round(float(np.mean(reached)), 4),
+            "final_cm": round(float(fin.mean() * 100), 2), "steps_to": round(float(np.mean(steps_to)), 2),
+            "n": int(len(fin))}
 
 
 def run(sc, conn, kind, seeds, T, rng):
-    fin, reached, steps_to = [], [], []
+    fin, reached, steps_to, sides = [], [], [], []
     for sd in seeds:
-        obj, gaze = start(sc, sd)
+        obj, gaze, side = start(sc, sd)
+        sides.append(side)
         dist = []
         for t in range(T + 1):
             g = sc.sim.grasp_pos()
@@ -89,9 +99,13 @@ def run(sc, conn, kind, seeds, T, rng):
         hit = np.flatnonzero(dist < NEAR)
         reached.append(len(hit) > 0)
         steps_to.append(int(hit[0]) if len(hit) else T + 1)
-    fin = np.array(fin)
-    return {"success_end": round(float((fin < NEAR).mean()), 4), "reached": round(float(np.mean(reached)), 4),
-            "final_cm": round(float(fin.mean() * 100), 2), "steps_to": round(float(np.mean(steps_to)), 2)}
+    out = summary(fin, reached, steps_to)
+    sides = np.array(sides)
+    for g in ("seen", "held"):
+        m = sides == g
+        if m.any():
+            out[g] = summary(np.array(fin)[m], np.array(reached)[m], np.array(steps_to)[m])
+    return out
 
 
 def main():
@@ -103,14 +117,18 @@ def main():
     ap.add_argument("--seed", type=int, default=77000)
     ap.add_argument("--kinds", nargs="+", default=["random", "expert", "wake", "look1", "look2", "look3"])
     ap.add_argument("--tag", default="")
+    ap.add_argument("--side-balance", action="store_true")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "..", "..", "NetResearch",
                                                    "results", "robot_live_arm.jsonl"))
     a = ap.parse_args()
     sc = ex.Scene()
     seeds, s = [], a.seed
+    count = {"seen": 0, "held": 0}
     while len(seeds) < a.scenes:                                   # Startlagen, die sich herstellen lassen
-        if start(sc, s) is not None:
+        r = start(sc, s)
+        if r is not None and (not a.side_balance or count[r[2]] < a.scenes // 2):
             seeds.append(s)
+            count[r[2]] += 1
         s += 1
     conn = Client(("127.0.0.1", a.port), authkey=b"netresearch-live")
     send(conn, {"op": "load_arm", "plan": a.plan, "seed": 0})
