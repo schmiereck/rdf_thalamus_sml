@@ -1,5 +1,9 @@
 # Chronik
 
+## 2026-12-01
+
+* **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - Phase F am Arm, nie geuebte Seite (NetResearch R3-R3d, `netresearch_live_arm.py --side-balance`): ist nur die eingeuebte Fertigkeit einseitig, Bewegung und Erfolg aber auf beiden Seiten erlebt, fuehrt Planen im Latent die Hand auch auf der nie geuebten Seite zu 98 % zum Wuerfel (eingeuebtes Netz 27 %); kinematischer Arm, kein act23.
+
 ## 2026-11-30
 
 * **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - Live-Test Phase F am Arm (`src/pc_cvnn/netresearch_live_arm.py`): Vorausschau im Latent eines NetResearch-Netzes fuehrt die Hand in 97,5 % von 200 frischen Szenen zum Wuerfel (waches Netz 99,5 %); kinematischer Arm, kein act23.

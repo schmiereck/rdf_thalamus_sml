@@ -142,6 +142,12 @@ Nachtrag 2026-11-30 (2): Live-Test (`src/pc_cvnn/netresearch_live_arm.py` gegen 
 eingefrorenen NetResearch-Netzes mit einem gelernten Weltmodell drei Schritte vorausschaut, bringt die Hand in 97,5 %
 der Szenen ueber den Wuerfel (ein Schritt Vorausschau 90 %); das wache Netz allein 99,5 %, die Richtung aus dem
 wahren Versatz 99,5 %, zufaellig 1,5 %. Pruefstand-Messung (kinematisch), sagt keinen act23-Lauf vorher.
+Nachtrag 2026-12-01: Nie geuebte Seite (NetResearch LOGBUCH R3-R3d): Das wache Netz uebt nur mit der Hand rechts vom
+Wuerfel. Live mit Start links kommt es zu 27-43 % an. Ein Planer im Latent kommt zu 98-100 % an, wenn Weltmodell und
+Erfolgs-Erkennung aus Bewegungen beider Seiten stammen und der Wert im Schlaf aus Traeumen gelernt ist; fehlt die
+Erfolgs-Erkennung links, bleibt er 3 cm vor dem Ziel stehen (40 %). Fuer act23 als Hinweis: aufgabenfreies Bewegen mit
+Erfolgs-Ereignissen plus Planen im Latent deckt Lagen ab, in denen eine eingeuebte Fertigkeit fehlt. Nicht in act23
+gemessen.
 
 # Reduzieren: Vorschlaege, ungeprueft
 
