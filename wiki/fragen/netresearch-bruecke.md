@@ -149,6 +149,11 @@ Erfolgs-Erkennung links, bleibt er 3 cm vor dem Ziel stehen (40 %). Fuer act23 a
 Erfolgs-Ereignissen plus Planen im Latent deckt Lagen ab, in denen eine eingeuebte Fertigkeit fehlt. Nicht in act23
 gemessen.
 
+Nachtrag 2026-12-01 (NetResearch LOGBUCH R4): Dasselbe aus reinem Zufalls-Bewegen (neue Export-Aufgabe `reachrand`,
+jede Aktion zufaellig; nur 2,7 % der Folgen treffen den Wuerfel statt 48 %): Der Planer kommt auf der nie geuebten
+Seite live zu 93-97 % an, aber nur mit dem im Schlaf aus Traeumen gelernten Wert; der Monte-Carlo-Wert der
+Zufalls-Bewegung traegt dort kaum (36-81 %). Nicht in act23 gemessen.
+
 # Reduzieren: Vorschlaege, ungeprueft
 
 Kernpfad: Fovea(s) -> Objekt-Vektor -> Ziel-Latent mit Relation als Phasendrehung -> Policy ->
