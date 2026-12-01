@@ -17,6 +17,11 @@ R3-Spieler haben nur Erfahrung mit der Hand rechts vom Wuerfel. --side-balance w
 Gemessen: Hand ueber dem Wuerfel (Abstand in der Tischebene < 1,5 cm) am Ende, irgendwann erreicht, Abstand am Ende.
 Kein Lernzustand wird gelesen oder geschrieben; act23 wird nicht beruehrt.
 -> ../NetResearch/results/robot_live_arm.jsonl (eine Zeile je Spieler)
+
+Tag (NetResearch R6, Schlaf ueber mehrere Naechte): --record DATEI.npz zeichnet die Erfahrung des ersten Spielers
+in --kinds auf, im Format des Exports reachseq (obs [N, T+1, 3, 16, 16], target [N, T], cells [N, T+1, 4], dist,
+dxy; Startlagen beider Seiten wie im Export, ohne --side-balance); --eps = Anteil zufaelliger Aktionen (Erkunden).
+Die Etiketten (cells, dist, dxy) kommen wie im Export nur aus dem Simulator, das Netz sieht nur die Fovea.
 """
 import argparse
 import json
@@ -72,29 +77,46 @@ def summary(fin, reached, steps_to):
             "n": int(len(fin))}
 
 
-def run(sc, conn, kind, seeds, T, rng):
+def run(sc, conn, kind, seeds, T, rng, eps=0.0, rec=None):
     fin, reached, steps_to, sides = [], [], [], []
     for sd in seeds:
         obj, gaze, side = start(sc, sd)
         sides.append(side)
         dist = []
+        ro, co, _ = ex.nearest_cell(gaze, gaze)
+        ep = {"obs": [], "target": [], "cells": [], "dxy": []}
         for t in range(T + 1):
             g = sc.sim.grasp_pos()
             d = obj[:2] - g[:2]
             dist.append(float(np.linalg.norm(d)))
+            view = sc.fovea(gaze)
+            if rec is not None:
+                rh, ch, dh = ex.nearest_cell(gaze, sc.project(g))
+                ep["obs"].append(view)
+                ep["cells"].append((ch, rh, co, ro) if dh <= 2 * ex.K else (-128, -128, co, ro))
+                ep["dxy"].append(d.copy())
             if t == T:
                 break
-            if kind == "random":
+            if eps and rng.random() < eps:
+                a = int(rng.integers(0, len(ex.REACH_DIRS)))
+            elif kind == "random":
                 a = int(rng.integers(0, len(ex.REACH_DIRS)))
             elif kind == "expert":
                 a = 0 if np.linalg.norm(d) < 0.01 else 1 + int(np.round(np.arctan2(d[1], d[0]) / (np.pi / 4))) % 8
             else:
-                send(conn, {"op": "arm_act", "kind": kind}, {"views": sc.fovea(gaze)[None]})
+                send(conn, {"op": "arm_act", "kind": kind}, {"views": view[None]})
                 _, arr = recv(conn)
                 a = int(arr["act"][0])
+            ep["target"].append(a)
             if a:
                 sc.reach_kinematic(np.array([*(g[:2] + ex.REACH_STEP * ex.REACH_DIRS[a]), 0.05]))
         dist = np.array(dist)
+        if rec is not None:
+            rec["obs"].append(np.stack(ep["obs"]))
+            rec["target"].append(np.array(ep["target"], np.int8))
+            rec["cells"].append(np.array(ep["cells"], np.int8))
+            rec["dist"].append(dist.astype(np.float32))
+            rec["dxy"].append(np.array(ep["dxy"], np.float32))
         fin.append(dist[-1])
         hit = np.flatnonzero(dist < NEAR)
         reached.append(len(hit) > 0)
@@ -118,6 +140,8 @@ def main():
     ap.add_argument("--kinds", nargs="+", default=["random", "expert", "wake", "look1", "look2", "look3"])
     ap.add_argument("--tag", default="")
     ap.add_argument("--side-balance", action="store_true")
+    ap.add_argument("--record", default=None, help="R6 Tag: Erfahrung des ersten Spielers als .npz (Format reachseq)")
+    ap.add_argument("--eps", type=float, default=0.0, help="Anteil zufaelliger Aktionen (Erkunden)")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "..", "..", "NetResearch",
                                                    "results", "robot_live_arm.jsonl"))
     a = ap.parse_args()
@@ -133,11 +157,15 @@ def main():
     conn = Client(("127.0.0.1", a.port), authkey=b"netresearch-live")
     send(conn, {"op": "load_arm", "plan": a.plan, "seed": 0})
     assert recv(conn)[0]["ok"]
-    for kind in a.kinds:
+    for i, kind in enumerate(a.kinds):
         t0 = time.time()
-        r = run(sc, conn, kind, seeds, a.steps, np.random.default_rng(1))
+        rec = {k: [] for k in ("obs", "target", "cells", "dist", "dxy")} if a.record and i == 0 else None
+        r = run(sc, conn, kind, seeds, a.steps, np.random.default_rng(1), a.eps, rec)
+        if rec is not None:
+            np.savez_compressed(a.record, **{k: np.stack(v) for k, v in rec.items()})
+            print("recorded", len(rec["obs"]), "episodes ->", a.record, flush=True)
         row = {"kind": kind, "plan": a.plan, "tag": a.tag, "scenes": a.scenes, "steps": a.steps,
-               "scene_seed": a.seed, **r}
+               "scene_seed": a.seed, "eps": a.eps, **r}
         print(json.dumps(row), f"({time.time() - t0:.0f} s)", flush=True)
         with open(a.out, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(row) + "\n")
