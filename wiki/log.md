@@ -2,6 +2,7 @@
 
 ## 2026-12-01
 
+* **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - NetResearch R6, live gemessen: im Wechsel von Tag (selbst handeln und aufzeichnen, `netresearch_live_arm.py --record --eps`) und Nacht (neu lernen, Planer in den Kopf) lernt das System die nie geuebte Seite selbst, 91-92 % nach einer Nacht, 97-100 % ab der zweiten; kinematischer Arm, kein act23.
 * **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - NetResearch R5, live gemessen: im Schlaf vom Planer gelernt, fuehrt ein schneller wacher Kopf ohne Suche die Hand auf der nie geuebten Seite zu 84-95 % zum Wuerfel (Planer 93-97 %), auch aus nur getraeumten Zustaenden; kinematischer Arm, kein act23.
 * **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - neue Export-Aufgabe `reachrand` (wie `reachseq`, jede Aktion zufaellig) fuer NetResearch R4: aus reinem Zufalls-Bewegen (2,7 % Erfolge) fuehrt Planen im Latent mit einem in Traeumen gelernten Wert die Hand auf der nie geuebten Seite zu 93-97 % zum Wuerfel; kinematischer Arm, kein act23.
 * **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - Phase F am Arm, nie geuebte Seite (NetResearch R3-R3d, `netresearch_live_arm.py --side-balance`): ist nur die eingeuebte Fertigkeit einseitig, Bewegung und Erfolg aber auf beiden Seiten erlebt, fuehrt Planen im Latent die Hand auch auf der nie geuebten Seite zu 98 % zum Wuerfel (eingeuebtes Netz 27 %); kinematischer Arm, kein act23.

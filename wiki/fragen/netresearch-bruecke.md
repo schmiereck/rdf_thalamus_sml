@@ -160,6 +160,13 @@ der Kopf lernt sie; zur Laufzeit keine Suche). Auf der nie geuebten Seite kommt 
 93-97 %, einseitig geuebtes Netz 27-32 %), auch wenn die Zustaende nur im Latent getraeumt sind (84-94 %). Keine
 Aenderung am Roboter-Code, nicht in act23 gemessen.
 
+Nachtrag 2026-12-01 (NetResearch LOGBUCH R6, `netresearch_live_arm.py` neu mit `--record` und `--eps`, Commit
+00d8c19): Tag und Nacht im Wechsel. Am Tag handelt der schnelle Kopf selbst mit 30 % Zufall in 2000 Szenen; Bilder,
+eigene Aktionen und Erfolg werden im reachseq-Format aufgezeichnet (`data/robot/r6day_s*_d*.npz` im Share). Nachts
+lernt NetResearch daraus neu und uebertraegt den Planer in den Kopf. Auf der nie geuebten Seite live: 20-27 % vor
+der ersten Erfahrung, 91-92 % nach einer Nacht, 97-100 % ab der zweiten; die geuebte Seite bleibt bei 96-100 %. Nicht
+in act23 gemessen, kein Lernzustand beruehrt.
+
 # Reduzieren: Vorschlaege, ungeprueft
 
 Kernpfad: Fovea(s) -> Objekt-Vektor -> Ziel-Latent mit Relation als Phasendrehung -> Policy ->
