@@ -167,6 +167,11 @@ lernt NetResearch daraus neu und uebertraegt den Planer in den Kopf. Auf der nie
 der ersten Erfahrung, 91-92 % nach einer Nacht, 97-100 % ab der zweiten; die geuebte Seite bleibt bei 96-100 %. Nicht
 in act23 gemessen, kein Lernzustand beruehrt.
 
+Nachtrag 2026-12-01 (NetResearch LOGBUCH K-A, `netresearch_live_arm.py --table`): Ein bewiesenes ProveNet-Programm
+(Wahrheitstabelle Zellen-Code -> Schritt, nur aus der geuebten Seite synthetisiert) steuert den Arm live. Mit wahren
+Zellen 91 % / 65 % (geuebte / nie geuebte Seite), mit der Hand-Zelle, die das eingefrorene NetResearch-Netz aus der
+Fovea liest, 90 % / 59 %. Kein act23, kein Lernzustand beruehrt.
+
 # Reduzieren: Vorschlaege, ungeprueft
 
 Kernpfad: Fovea(s) -> Objekt-Vektor -> Ziel-Latent mit Relation als Phasendrehung -> Policy ->

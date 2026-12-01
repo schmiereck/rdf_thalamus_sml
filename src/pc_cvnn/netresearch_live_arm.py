@@ -22,6 +22,13 @@ Tag (NetResearch R6, Schlaf ueber mehrere Naechte): --record DATEI.npz zeichnet 
 in --kinds auf, im Format des Exports reachseq (obs [N, T+1, 3, 16, 16], target [N, T], cells [N, T+1, 4], dist,
 dxy; Startlagen beider Seiten wie im Export, ohne --side-balance); --eps = Anteil zufaelliger Aktionen (Erkunden).
 Die Etiketten (cells, dist, dxy) kommen wie im Export nur aus dem Simulator, das Netz sieht nur die Fovea.
+
+Kopplung mit ProveNet K-A (NetResearch PLAN_TRAINER Abschnitt 10): --table CODE_ACTION.csv (65 536 Zeilen code,action,
+ein bewiesenes ProveNet-Programm als Wahrheitstabelle). code = hand_col | hand_row << 4 | cube_col << 8 |
+cube_row << 12, 0xFFFF = Hand ausser Sicht (wie NetResearch scripts/provenet_batch.py). Spieler
+    table      Zellen aus dem Simulator (wie die Etiketten des Exports)
+    tablenet   Hand-Zelle so, wie das eingefrorene NetResearch-Netz sie aus der Fovea liest (policy_server arm_cells,
+               Plan mit robot_handcell-Encoder); Wuerfel-Zelle aus dem Simulator (der Blick ruht auf dem Wuerfel)
 """
 import argparse
 import json
@@ -37,6 +44,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pc_cvnn.export_netresearch as ex  # noqa: E402
 
 NEAR = 0.015
+TABLE = None                                    # ProveNet K-A: code -> action (--table)
 
 
 def send(conn, head, arrays=None):
@@ -101,6 +109,16 @@ def run(sc, conn, kind, seeds, T, rng, eps=0.0, rec=None):
                 a = int(rng.integers(0, len(ex.REACH_DIRS)))
             elif kind == "random":
                 a = int(rng.integers(0, len(ex.REACH_DIRS)))
+            elif kind in ("table", "tablenet"):
+                if kind == "table":
+                    rh, ch, dh = ex.nearest_cell(gaze, sc.project(g))
+                    hc = (ch, rh) if dh <= 2 * ex.K else None
+                else:
+                    send(conn, {"op": "arm_cells"}, {"views": view[None]})
+                    c = recv(conn)[1]["cells"][0]
+                    hc = None if 16 in c else (int(c[0]), int(c[1]))
+                code = 0xFFFF if hc is None else hc[0] | hc[1] << 4 | co << 8 | ro << 12
+                a = int(TABLE[code])
             elif kind == "expert":
                 a = 0 if np.linalg.norm(d) < 0.01 else 1 + int(np.round(np.arctan2(d[1], d[0]) / (np.pi / 4))) % 8
             else:
@@ -144,7 +162,14 @@ def main():
     ap.add_argument("--eps", type=float, default=0.0, help="Anteil zufaelliger Aktionen (Erkunden)")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "..", "..", "NetResearch",
                                                    "results", "robot_live_arm.jsonl"))
+    ap.add_argument("--table", default=None, help="ProveNet K-A: Wahrheitstabelle code,action (CSV)")
     a = ap.parse_args()
+    if a.table:
+        global TABLE
+        t = np.loadtxt(a.table, delimiter=",", skiprows=1, dtype=np.int64)
+        TABLE = np.full(65536, -1, np.int64)
+        TABLE[t[:, 0]] = t[:, 1]
+        assert (TABLE >= 0).all() and TABLE.max() <= 8
     sc = ex.Scene()
     seeds, s = [], a.seed
     count = {"seen": 0, "held": 0}
@@ -165,7 +190,7 @@ def main():
             np.savez_compressed(a.record, **{k: np.stack(v) for k, v in rec.items()})
             print("recorded", len(rec["obs"]), "episodes ->", a.record, flush=True)
         row = {"kind": kind, "plan": a.plan, "tag": a.tag, "scenes": a.scenes, "steps": a.steps,
-               "scene_seed": a.seed, "eps": a.eps, **r}
+               "scene_seed": a.seed, "eps": a.eps, **({"table": a.table} if a.table and "table" in kind else {}), **r}
         print(json.dumps(row), f"({time.time() - t0:.0f} s)", flush=True)
         with open(a.out, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(row) + "\n")
