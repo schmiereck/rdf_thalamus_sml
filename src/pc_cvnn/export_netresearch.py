@@ -513,7 +513,7 @@ REACH_T, REACH_STEP, REACH_EPS = 8, 0.015, 0.5
 REACH_DIRS = np.array([[0, 0]] + [[np.cos(a), np.sin(a)] for a in np.arange(8) * np.pi / 4])   # 0 = bleiben
 
 
-def sample_reachseq(sc, rng):
+def sample_reachseq(sc, rng, eps=None):
     """Arm-Folgen fuer ein Weltmodell (NetResearch Phase F am Arm): der Blick ruht auf dem roten Wuerfel (gaze =
     sein Pixelort, wie nach dem Zentrieren), der Greifpunkt startet 4-10 cm daneben in 5 cm Hoehe und macht REACH_T
     Schritte in der Tischebene: Aktion 0 = bleiben, 1..8 = 1,5 cm in Richtung k * 45 Grad (Welt-x, -y),
@@ -544,7 +544,7 @@ def sample_reachseq(sc, rng):
         dxy.append(d.copy())
         if t == REACH_T:
             break
-        if rng.random() < REACH_EPS:
+        if rng.random() < (REACH_EPS if eps is None else eps):
             a = int(rng.integers(0, len(REACH_DIRS)))
         elif np.linalg.norm(d) < 0.01:
             a = 0
@@ -556,6 +556,11 @@ def sample_reachseq(sc, rng):
     return (np.stack(obs), tuple(acts), gaze, np.array(cells, np.int8),
             {"dist": np.array(dist, np.float32), "dxy": np.array(dxy, np.float32)})
 
+
+
+def sample_reachrand(sc, rng):
+    """Wie reachseq, aber reines Zufalls-Bewegen (jede Aktion zufaellig, NetResearch R4): aufgabenfreie Bewegung."""
+    return sample_reachseq(sc, rng, eps=1.0)
 
 def collect(fn, n, seed):
     sc, rng = Scene(), np.random.default_rng(seed)
@@ -595,7 +600,8 @@ def main():
            "shapeedge": sample_shapeedge,
            "gazeshapein": sample_gazeshapein, "gazeshapeinheld": sample_gazeshapeinheld,
            "gazeshapec": sample_gazeshapec, "gazeshapecheld": sample_gazeshapecheld,
-           "gazeshapeu": sample_gazeshapeu, "reachseq": sample_reachseq}    # neue nur ANHAENGEN (Seed)
+           "gazeshapeu": sample_gazeshapeu, "reachseq": sample_reachseq,
+           "reachrand": sample_reachrand}    # neue nur ANHAENGEN (Seed)
     for task in a.tasks:
         ti = list(fns).index(task)                               # Seed haengt an der Aufgabe, nicht an der Reihenfolge
         for split, n, seed in (("train", a.n_train, 1000 + ti + 100 * a.part),
