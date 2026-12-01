@@ -154,6 +154,12 @@ jede Aktion zufaellig; nur 2,7 % der Folgen treffen den Wuerfel statt 48 %): Der
 Seite live zu 93-97 % an, aber nur mit dem im Schlaf aus Traeumen gelernten Wert; der Monte-Carlo-Wert der
 Zufalls-Bewegung traegt dort kaum (36-81 %). Nicht in act23 gemessen.
 
+Nachtrag 2026-12-01 (NetResearch LOGBUCH R5, Live-Test mit `netresearch_live_arm.py --side-balance --kinds random
+expert wake`): Der Planer wird im Schlaf in einen schnellen wachen Kopf uebertragen (er beschriftet 30 000 Zustaende,
+der Kopf lernt sie; zur Laufzeit keine Suche). Auf der nie geuebten Seite kommt der Kopf live zu 84-95 % an (Planer
+93-97 %, einseitig geuebtes Netz 27-32 %), auch wenn die Zustaende nur im Latent getraeumt sind (84-94 %). Keine
+Aenderung am Roboter-Code, nicht in act23 gemessen.
+
 # Reduzieren: Vorschlaege, ungeprueft
 
 Kernpfad: Fovea(s) -> Objekt-Vektor -> Ziel-Latent mit Relation als Phasendrehung -> Policy ->
