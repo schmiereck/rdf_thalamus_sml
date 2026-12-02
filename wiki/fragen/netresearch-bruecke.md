@@ -198,6 +198,9 @@ Nachtrag 2026-12-02 (NetResearch K2, Code-Aenderung): Spieler `tablecode` in `ne
 fuer die ProveNet-Tabelle hat keine vorgegebene Bedeutung mehr, ein NetResearch-Netz schreibt ihn frei
 (NetResearch-Server `--code-net`, op `arm_code`). Bisher nur ein Rauchtest mit 4 Szenen. Kein act23, kein
 Lernzustand beruehrt.
+Gemessen 2026-12-02 (NetResearch LOGBUCH K2.1): Auf dem frei gelernten 8- oder 16-Bit-Code steuern bewiesene
+ProveNet-Entscheidungsbaeume (49-97 Byte) den Arm zu 97-98 % / 96-98 % (geuebte / nie geuebte Seite). Der Abstand
+am Ende betraegt 0,6 cm, besser als mit der festen Hand-Zelle, selbst mit wahren Zellen (96 %, 0,96 cm).
 
 # Reduzieren: Vorschlaege, ungeprueft
 

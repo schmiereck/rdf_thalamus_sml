@@ -2,6 +2,7 @@
 
 ## 2026-12-02
 
+* **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - NetResearch K2.1 live gemessen (`tablecode`): frei gelernter Code + bewiesener ProveNet-Baum von 49 Byte, 97-98 % / 96-98 %, Abstand 0,6 cm; besser als jede feste Hand-Zelle; kinematischer Arm, kein act23.
 * **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - neuer Spieler `tablecode` in `netresearch_live_arm.py` (NetResearch K2): frei gelernter Code statt Hand-Zelle; nur Rauchtest, kein act23.
 * **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - K-A v3 live gemessen (`tablenet_ctx`): ProveNet-Code mit Zeitkontext 98 % / 90 % (ohne 98 % / 91 %), hilft nicht; kinematischer Arm, kein act23.
 * **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - neuer Spieler `tablenet_ctx` in `netresearch_live_arm.py` (NetResearch K-A v3): ProveNet-Code mit Zeitkontext (vorige gelesene Hand-Zelle statt Wuerfel-Zelle); noch nicht gemessen, kein act23.
