@@ -29,6 +29,9 @@ cube_row << 12, 0xFFFF = Hand ausser Sicht (wie NetResearch scripts/provenet_bat
     table      Zellen aus dem Simulator (wie die Etiketten des Exports)
     tablenet   Hand-Zelle so, wie das eingefrorene NetResearch-Netz sie aus der Fovea liest (policy_server arm_cells,
                Plan mit robot_handcell-Encoder); Wuerfel-Zelle aus dem Simulator (der Blick ruht auf dem Wuerfel)
+    tablenet_ctx  NetResearch K-A v3, Code mit Zeitkontext: wie tablenet, aber die Bits 8-15 tragen statt der
+               (immer gleichen) Wuerfel-Zelle die vorige gelesene Hand-Zelle; vorher ausser Sicht oder t = 0: die
+               aktuelle. code = col | row << 4 | prev_col << 8 | prev_row << 12
 """
 import argparse
 import json
@@ -91,6 +94,7 @@ def run(sc, conn, kind, seeds, T, rng, eps=0.0, rec=None):
         obj, gaze, side = start(sc, sd)
         sides.append(side)
         dist = []
+        prev = None                                              # tablenet_ctx: vorige gelesene Hand-Zelle
         ro, co, _ = ex.nearest_cell(gaze, gaze)
         ep = {"obs": [], "target": [], "cells": [], "dxy": []}
         for t in range(T + 1):
@@ -109,6 +113,14 @@ def run(sc, conn, kind, seeds, T, rng, eps=0.0, rec=None):
                 a = int(rng.integers(0, len(ex.REACH_DIRS)))
             elif kind == "random":
                 a = int(rng.integers(0, len(ex.REACH_DIRS)))
+            elif kind == "tablenet_ctx":
+                send(conn, {"op": "arm_cells"}, {"views": view[None]})
+                c = recv(conn)[1]["cells"][0]
+                hc = None if 16 in c else (int(c[0]), int(c[1]))
+                pc = prev if prev is not None else hc
+                code = 0xFFFF if hc is None else hc[0] | hc[1] << 4 | pc[0] << 8 | pc[1] << 12
+                prev = hc
+                a = int(TABLE[code])
             elif kind in ("table", "tablenet"):
                 if kind == "table":
                     rh, ch, dh = ex.nearest_cell(gaze, sc.project(g))

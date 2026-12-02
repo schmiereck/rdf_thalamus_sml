@@ -188,6 +188,10 @@ ProveNet-Tabellen, die nur auf den von NetResearch geschriebenen Zellen syntheti
 diesen Zellen zu 98-99 % / 91 % (geuebte / nie geuebte Seite), mit wahren Zellen zu 97-98 % / 96 %. Die Luecke liegt
 im groben Zellen-Code selbst. Kein act23, kein Lernzustand beruehrt.
 
+Nachtrag 2026-12-02 (NetResearch K-A v3, Code-Aenderung): `netresearch_live_arm.py` hat den Spieler `tablenet_ctx`.
+Er bildet den 16-Bit-Code fuer die ProveNet-Tabelle mit Zeitkontext: Die oberen 8 Bit tragen statt der immer gleichen
+Wuerfel-Zelle die vorige gelesene Hand-Zelle. Noch nicht gemessen. Kein act23, kein Lernzustand beruehrt.
+
 # Reduzieren: Vorschlaege, ungeprueft
 
 Kernpfad: Fovea(s) -> Objekt-Vektor -> Ziel-Latent mit Relation als Phasendrehung -> Policy ->
