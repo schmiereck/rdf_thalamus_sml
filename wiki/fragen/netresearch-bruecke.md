@@ -191,6 +191,8 @@ im groben Zellen-Code selbst. Kein act23, kein Lernzustand beruehrt.
 Nachtrag 2026-12-02 (NetResearch K-A v3, Code-Aenderung): `netresearch_live_arm.py` hat den Spieler `tablenet_ctx`.
 Er bildet den 16-Bit-Code fuer die ProveNet-Tabelle mit Zeitkontext: Die oberen 8 Bit tragen statt der immer gleichen
 Wuerfel-Zelle die vorige gelesene Hand-Zelle. Noch nicht gemessen. Kein act23, kein Lernzustand beruehrt.
+Gemessen 2026-12-02 (NetResearch LOGBUCH K-A v3): 98 % / 90 % (geuebte / nie geuebte Seite), ohne Zeitkontext
+98 % / 91 %. Der Zeitkontext hilft nicht.
 
 # Reduzieren: Vorschlaege, ungeprueft
 

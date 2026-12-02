@@ -2,6 +2,7 @@
 
 ## 2026-12-02
 
+* **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - K-A v3 live gemessen (`tablenet_ctx`): ProveNet-Code mit Zeitkontext 98 % / 90 % (ohne 98 % / 91 %), hilft nicht; kinematischer Arm, kein act23.
 * **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - neuer Spieler `tablenet_ctx` in `netresearch_live_arm.py` (NetResearch K-A v3): ProveNet-Code mit Zeitkontext (vorige gelesene Hand-Zelle statt Wuerfel-Zelle); noch nicht gemessen, kein act23.
 * **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - Kopplung mit ProveNet K-A v2, live gemessen (`netresearch_live_arm.py --table`): Tabellen auf den geschriebenen Zellen synthetisiert, mit diesen Zellen 98-99 % / 91 %, mit wahren Zellen 96 % auf der nie geuebten Seite; kinematischer Arm, kein act23.
 * **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - Kopplung mit ProveNet, K1 am Arm, live gemessen (`netresearch_live_arm.py --table`): besser trainierte NetResearch-Schreiber fuer die Hand-Zelle (exakt 73 % statt 66 %) bringen live nichts (nie geuebte Seite 89 % gegen 91 %, wahre Zellen 96 %); kinematischer Arm, kein act23.
