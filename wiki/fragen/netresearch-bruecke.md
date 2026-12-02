@@ -177,6 +177,12 @@ hat die Tabelle diesmal nur aus der eigenen Tageserfahrung von R6 synthetisiert 
 kein Experte). Live mit wahren Zellen 97 % / 96 % (geuebte / nie geuebte Seite), mit der vom NetResearch-Netz
 gelesenen Hand-Zelle 98 % / 91 %; schon aus Tag 1 allein 94 % / 91 %. Kein act23, kein Lernzustand beruehrt.
 
+Nachtrag 2026-12-02 (NetResearch LOGBUCH K1 am Arm, `netresearch_live_arm.py --table`, keine Code-Aenderung hier;
+NetResearch-Server mit `--cells-net`): Neue, laenger trainierte NetResearch-Netze schreiben die Hand-Zelle (exakt
+73 % statt 66 % der Bilder). Live mit derselben ProveNet-Tabelle aber nicht besser: 96-98 % / 89 % (geuebte / nie
+geuebte Seite) gegen 98 % / 91 % mit dem alten Netz und 97 % / 96 % mit wahren Zellen. Die Zelle ist im
+16x16-Bild offenbar nicht eindeutig zu sehen. Kein act23, kein Lernzustand beruehrt.
+
 # Reduzieren: Vorschlaege, ungeprueft
 
 Kernpfad: Fovea(s) -> Objekt-Vektor -> Ziel-Latent mit Relation als Phasendrehung -> Policy ->
