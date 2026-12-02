@@ -1,5 +1,9 @@
 # Chronik
 
+## 2026-12-02
+
+* **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - Kopplung mit ProveNet K-A v1, live gemessen (`netresearch_live_arm.py --table`): bewiesene Tabelle aus eigener Erfahrung (R6-Tage, ohne Experte) steuert den Arm zu 97 % / 96 %, mit von NetResearch gelesener Hand-Zelle 98 % / 91 % (geuebte / nie geuebte Seite); kinematischer Arm, kein act23.
+
 ## 2026-12-01
 
 * **Nachtrag**: [Bruecke zu NetResearch](/fragen/netresearch-bruecke.md) - Kopplung mit ProveNet K-A, live gemessen (`netresearch_live_arm.py --table`, Spieler table / tablenet): bewiesene Wahrheitstabelle steuert den Arm, mit von NetResearch gelesener Hand-Zelle 90 % / 59 % (geuebte / nie geuebte Seite); kinematischer Arm, kein act23.

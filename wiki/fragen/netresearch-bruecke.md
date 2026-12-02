@@ -172,6 +172,11 @@ Nachtrag 2026-12-01 (NetResearch LOGBUCH K-A, `netresearch_live_arm.py --table`)
 Zellen 91 % / 65 % (geuebte / nie geuebte Seite), mit der Hand-Zelle, die das eingefrorene NetResearch-Netz aus der
 Fovea liest, 90 % / 59 %. Kein act23, kein Lernzustand beruehrt.
 
+Nachtrag 2026-12-02 (NetResearch LOGBUCH K-A v1, `netresearch_live_arm.py --table`, keine Code-Aenderung): ProveNet
+hat die Tabelle diesmal nur aus der eigenen Tageserfahrung von R6 synthetisiert (Zellen, eigene Aktion, Erfolgsbit,
+kein Experte). Live mit wahren Zellen 97 % / 96 % (geuebte / nie geuebte Seite), mit der vom NetResearch-Netz
+gelesenen Hand-Zelle 98 % / 91 %; schon aus Tag 1 allein 94 % / 91 %. Kein act23, kein Lernzustand beruehrt.
+
 # Reduzieren: Vorschlaege, ungeprueft
 
 Kernpfad: Fovea(s) -> Objekt-Vektor -> Ziel-Latent mit Relation als Phasendrehung -> Policy ->
