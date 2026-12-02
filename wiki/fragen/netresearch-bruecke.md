@@ -183,6 +183,11 @@ NetResearch-Server mit `--cells-net`): Neue, laenger trainierte NetResearch-Netz
 geuebte Seite) gegen 98 % / 91 % mit dem alten Netz und 97 % / 96 % mit wahren Zellen. Die Zelle ist im
 16x16-Bild offenbar nicht eindeutig zu sehen. Kein act23, kein Lernzustand beruehrt.
 
+Nachtrag 2026-12-02 (NetResearch LOGBUCH K-A v2, `netresearch_live_arm.py --table`, keine Code-Aenderung hier):
+ProveNet-Tabellen, die nur auf den von NetResearch geschriebenen Zellen synthetisiert sind, steuern den Arm mit
+diesen Zellen zu 98-99 % / 91 % (geuebte / nie geuebte Seite), mit wahren Zellen zu 97-98 % / 96 %. Die Luecke liegt
+im groben Zellen-Code selbst. Kein act23, kein Lernzustand beruehrt.
+
 # Reduzieren: Vorschlaege, ungeprueft
 
 Kernpfad: Fovea(s) -> Objekt-Vektor -> Ziel-Latent mit Relation als Phasendrehung -> Policy ->
