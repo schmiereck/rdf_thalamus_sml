@@ -32,6 +32,8 @@ cube_row << 12, 0xFFFF = Hand ausser Sicht (wie NetResearch scripts/provenet_bat
     tablenet_ctx  NetResearch K-A v3, Code mit Zeitkontext: wie tablenet, aber die Bits 8-15 tragen statt der
                (immer gleichen) Wuerfel-Zelle die vorige gelesene Hand-Zelle; vorher ausser Sicht oder t = 0: die
                aktuelle. code = col | row << 4 | prev_col << 8 | prev_row << 12
+    tablecode  NetResearch K2: der Code hat keine vorgegebene Bedeutung, das NetResearch-Netz schreibt ihn frei
+               (policy_server --code-net, op arm_code); die ProveNet-Tabelle waehlt den Schritt
 """
 import argparse
 import json
@@ -113,6 +115,9 @@ def run(sc, conn, kind, seeds, T, rng, eps=0.0, rec=None):
                 a = int(rng.integers(0, len(ex.REACH_DIRS)))
             elif kind == "random":
                 a = int(rng.integers(0, len(ex.REACH_DIRS)))
+            elif kind == "tablecode":
+                send(conn, {"op": "arm_code"}, {"views": view[None]})
+                a = int(TABLE[int(recv(conn)[1]["code"][0])])
             elif kind == "tablenet_ctx":
                 send(conn, {"op": "arm_cells"}, {"views": view[None]})
                 c = recv(conn)[1]["cells"][0]

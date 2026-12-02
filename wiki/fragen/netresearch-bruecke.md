@@ -194,6 +194,11 @@ Wuerfel-Zelle die vorige gelesene Hand-Zelle. Noch nicht gemessen. Kein act23, k
 Gemessen 2026-12-02 (NetResearch LOGBUCH K-A v3): 98 % / 90 % (geuebte / nie geuebte Seite), ohne Zeitkontext
 98 % / 91 %. Der Zeitkontext hilft nicht.
 
+Nachtrag 2026-12-02 (NetResearch K2, Code-Aenderung): Spieler `tablecode` in `netresearch_live_arm.py`. Der Code
+fuer die ProveNet-Tabelle hat keine vorgegebene Bedeutung mehr, ein NetResearch-Netz schreibt ihn frei
+(NetResearch-Server `--code-net`, op `arm_code`). Bisher nur ein Rauchtest mit 4 Szenen. Kein act23, kein
+Lernzustand beruehrt.
+
 # Reduzieren: Vorschlaege, ungeprueft
 
 Kernpfad: Fovea(s) -> Objekt-Vektor -> Ziel-Latent mit Relation als Phasendrehung -> Policy ->
